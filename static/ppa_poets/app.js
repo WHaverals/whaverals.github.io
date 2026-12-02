@@ -202,7 +202,7 @@
       ego = null;
       egoEdges = null;
       if (sel >= 0) {
-        const list = egoList(sel, win).sort((a, b) => b.a - a.a);
+        const list = egoList(sel, win).sort((a, b) => b.a - a.a).slice(0, state.links || Infinity);   // the Links setting applies here too
         ego = new Set([sel, ...list.map((d) => d.j)]);
         egoEdges = new Set(list.map((d) => d.e));
         top = new Set(list.slice(0, 14).map((d) => d.j));
@@ -777,7 +777,7 @@
       const win = curWin();
       const wl = win ? ` attested in ${WINS[state.w].label}` : "";
       let linkTxt;
-      if (state.selected >= 0) linkTxt = `Showing the selected poet's links${wl}.`;
+      if (state.selected >= 0) linkTxt = state.links ? `Showing the selected poet's ${fmt(shown)} strongest links${wl}.` : `Showing all ${fmt(shown)} of the selected poet's links${wl}.`;
       else if (state.links) linkTxt = `Showing each poet's ${state.links} strongest links${wl} (${fmt(shown)} of ${fmt(win ? win.nLinks : E)}).`;
       else linkTxt = `Showing all ${fmt(shown)} links${wl}.`;
       const sizeTxt = state.size === "links"
