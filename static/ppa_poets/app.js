@@ -120,6 +120,10 @@
     const eShow = new Uint8Array(E);
     const eColor = new Array(E).fill("#cccccc");
     const eSize = new Float32Array(E);
+    // Edge colours are opaque: the ink mixed with the page background by the link's strength. Sigma's WebGL layer
+    // composites faint translucent colours as light ones, which drew the links nearly white on the near-white page.
+    const BG = [251, 251, 249], EDGE_INK = [45, 45, 55], EGO_INK = [25, 25, 35];
+    const onBg = (ink, a) => "#" + ink.map((v, k) => Math.round(BG[k] + (v - BG[k]) * a).toString(16).padStart(2, "0")).join("");
 
     // Labels are drawn by our own collision-checked layer (drawLabels below), so Sigma's
     // label pass is a no-op and its hover pass only draws a ring.
@@ -286,8 +290,8 @@
         if (show) {
           shown++;
           const t = Math.log1p(Math.max(a, 0)) / logMax;
-          if (ego) { eColor[e] = `rgba(25,25,35,${(0.2 + 0.6 * t).toFixed(3)})`; eSize[e] = 0.7 + 2.6 * t; }
-          else { eColor[e] = `rgba(45,45,55,${(0.05 + 0.42 * t).toFixed(3)})`; eSize[e] = 0.45 + 1.9 * t; }
+          if (ego) { eColor[e] = onBg(EGO_INK, 0.2 + 0.6 * t); eSize[e] = 0.7 + 2.6 * t; }
+          else { eColor[e] = onBg(EDGE_INK, 0.1 + 0.5 * t); eSize[e] = 0.45 + 1.9 * t; }
         }
       }
       const hideOnMove = shown > 12000;
@@ -724,11 +728,11 @@
       $("windowSummary").innerHTML = `<strong>${w.label}</strong> · ${fmt(w.works)} works · ${fmt(wd.nPresent)} poets named · ${fmt(wd.nLinks)} links attested` +
         (tops ? `<div class="muted small">Most named: ${tops}</div>` : "");
       const warn = [];
-      if (w.thin) warn.push(`Only ${w.works} works in this window (fewer than 50). Read it as a list of names, not as structure.`);
+      if (w.thin) warn.push(`Only ${w.works} PPA works in this window. Read it as a list of names, not as structure.`);
       if (!wd.nLinks) warn.push("No links pass the test in this window.");
       if (state.markNew && w.start < 1620) warn.push("The archive starts in 1559, so early “first mentions” include long-established poets.");
       $("windowWarning").hidden = !warn.length;
-      $("windowWarning").innerHTML = warn.map(esc).join("<br>");
+      $("windowWarning").innerHTML = warn.map(esc).join(" ");
       $("markNewLabel").textContent = `Ring poets first named in ${wd.lastDecade}–${w.end} (${fmt(wd.nNew)})`;
     }
 
