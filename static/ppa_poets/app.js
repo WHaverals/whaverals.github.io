@@ -10,7 +10,7 @@
   const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
   const yearStr = (y) => (y == null ? "" : y < 0 ? `${-y} BCE` : String(y));
 
-  const DATA_VERSION = "20261118-v2"; // bump when data/*.json is rebuilt
+  const DATA_VERSION = "20261202-p1"; // bump when data/*.json is rebuilt
   const query = new URLSearchParams(location.search);
   const EMBED = query.get("embed") === "1";
   if (EMBED) document.body.classList.add("embed");
